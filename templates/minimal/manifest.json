@@ -1,0 +1,14 @@
+{
+  "id": "my-game",
+  "title": "My Game",
+  "version": "1.0.0",
+  "category": "adventure",
+  "entryScene": "scene.json",
+  "maxPlayers": 20,
+  "sceneFormat": "3d",
+  "engineCompatibility": ">=0.1.0",
+  "capabilities": [],
+  "permissions": [],
+  "rules": {},
+  "systems": {}
+}
