@@ -1,0 +1,61 @@
+{
+    "modules": [
+        {
+            "dependsOn": [],
+            "name": "gvpack",
+            "path": "tools/gvpack.py",
+            "version": "0.1.0"
+        },
+        {
+            "dependsOn": [
+                "gvpack"
+            ],
+            "name": "new-project",
+            "path": "tools/new_project.py",
+            "version": "0.1.0"
+        },
+        {
+            "dependsOn": [],
+            "name": "check-modules",
+            "path": "tools/check_modules.py",
+            "version": "0.1.0"
+        },
+        {
+            "dependsOn": [],
+            "name": "check-links",
+            "path": "tools/check_links.py",
+            "version": "0.1.0"
+        },
+        {
+            "dependsOn": [],
+            "name": "build-shaders",
+            "path": "tools/build_shaders.py",
+            "version": "0.1.0"
+        },
+        {
+            "dependsOn": [],
+            "name": "check-signing-config",
+            "path": "tools/check_signing_config.py",
+            "version": "0.1.0"
+        },
+        {
+            "dependsOn": [],
+            "name": "check-brand-tokens",
+            "path": "tools/check_brand_tokens.py",
+            "version": "0.1.0"
+        },
+        {
+            "dependsOn": [
+                "gvpack"
+            ],
+            "name": "convert-gvpkg",
+            "path": "tools/convert_gvpkg.py",
+            "version": "0.1.0"
+        }
+    ],
+    "releaseTagConvention": "v<version>",
+    "tagConvention": "<module>/v<version>",
+    "tools": "GameVerse Tools",
+    "toolsVersion": "0.1.0",
+    "versioning": "semver-per-module"
+}
