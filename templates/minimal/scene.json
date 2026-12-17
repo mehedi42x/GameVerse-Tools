@@ -1,0 +1,15 @@
+{
+  "format": "3d",
+  "version": 1,
+  "name": "My Game",
+  "runtime": {
+    "multiplayer": {
+      "maxPlayers": 20
+    },
+    "capabilities": []
+  },
+  "objects": [],
+  "platforms": [],
+  "checkpoints": [],
+  "interactions": []
+}
