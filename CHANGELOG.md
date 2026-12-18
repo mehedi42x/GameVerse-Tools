@@ -3,6 +3,12 @@
 Per-module entries; tag `<module>/v<version>` (see docs/VERSIONING.md).
 
 ## Unreleased
+- convert-gvpkg is now standalone (local gvpack builder, no
+  monorepo/GAMEVERSE_REPO delegation); gvpack no longer rejects scene
+  runtime capabilities (entities/physics/hud/...) as SDK capabilities.
+  Canonical copies of gvpack/check_modules/check_links/new_project
+  live here; SDK/Docs copies are byte-identical. Added proprietary
+  LICENSE. README cutover status corrected (split repos are source).
 
 ## v0.1.0 — 2026-12-17 (initial extraction)
 - gvpack/v0.1.0 — `.gvpkg` v2 builder/verifier/inspector from SDK.

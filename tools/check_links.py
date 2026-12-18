@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Check relative Markdown links/images in a repo resolve to files.
 Usage: check_links.py [repo-root]. External URLs and #anchors skipped.
-Exit 1 listing broken links. Stdlib only."""
+Exit 1 listing broken links. Stdlib only.
+
+Canonical copy: GameVerse-Tools/tools/check_links.py; the
+GameVerse-Docs copy is kept byte-identical. Edit here and re-sync."""
 import pathlib, re, sys, urllib.parse
 root = pathlib.Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else pathlib.Path(__file__).resolve().parent.parent
 broken = []

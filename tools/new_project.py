@@ -6,6 +6,10 @@
 
 Copies the template, then stamps id/title/maxPlayers into manifest.json.
 Refuses to write into a non-empty directory.
+
+Canonical copy: GameVerse-Tools/tools/new_project.py; the
+GameVerse-SDK copy (and templates/) is kept byte-identical so the
+SDK is self-contained. Edit here and re-sync.
 """
 import argparse
 import json

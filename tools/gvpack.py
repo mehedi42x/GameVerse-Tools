@@ -6,6 +6,10 @@ docs/PACKAGE_FORMAT.md (byte-compatible with the GameVerse platform builder:
 same header, section table, stable-sorted JSON, SHA-256 trailer; identical
 inputs produce byte-identical output, no timestamps anywhere).
 
+Canonical copy: GameVerse-Tools/tools/gvpack.py. GameVerse-SDK keeps a
+byte-identical copy so the SDK is self-contained; edit the canonical
+copy and re-sync, never edit one copy alone.
+
 Usage:
   gvpack.py build <project-dir> [--out file.gvpkg]
   gvpack.py verify <file.gvpkg>
@@ -189,10 +193,23 @@ def build_package(project: Path):
         errors.append(f"maxPlayers must be 1-{MAX_PLAYERS_PER_ROOM} "
                       "(developer-chosen)")
 
-    capabilities = legacy.get("capabilities") or runtime.get("capabilities") or []
-    if not isinstance(capabilities, list) or \
-            any(c not in CAPABILITIES for c in capabilities):
-        errors.append(f"capabilities must be chosen from {list(CAPABILITIES)}")
+    # Two different namespaces: manifest "capabilities" are SDK ABI
+    # capabilities (validated against CAPABILITIES); scene
+    # runtime.capabilities are runtime-system declarations (entities,
+    # physics, hud, ...) carried through verbatim, exactly as the
+    # platform converter does. Validating the latter against the SDK
+    # list rejected every real scene package.
+    if "capabilities" in legacy:
+        capabilities = legacy.get("capabilities") or []
+        if not isinstance(capabilities, list) or \
+                any(c not in CAPABILITIES for c in capabilities):
+            errors.append(
+                f"capabilities must be chosen from {list(CAPABILITIES)}")
+    else:
+        capabilities = runtime.get("capabilities") or []
+        if not isinstance(capabilities, list) or \
+                any(not isinstance(c, str) for c in capabilities):
+            errors.append("runtime capabilities must be a list of strings")
 
     if not files:
         errors.append("package contains no files")
@@ -324,6 +341,7 @@ def parse_package(data: bytes):
         errors.append("container exceeds size limit")
         return result
     fmt, header_size = struct.unpack_from("<HH", data, 8)
+    flags, = struct.unpack_from("<I", data, 12)
     section_count, = struct.unpack_from("<I", data, 16)
     total_size, table_offset, trailer_offset = \
         struct.unpack_from("<QQQ", data, 24)
@@ -332,6 +350,15 @@ def parse_package(data: bytes):
         return result
     if header_size != HEADER_SIZE:
         errors.append("bad header size")
+        return result
+    # Format v2.0: only bit1 (declarations) is defined. Bit0 claims a
+    # signature section, which is reserved/unused and never verified
+    # here — a package claiming one must fail closed, not verify ok.
+    # Authenticity is the server-published manifest Ed25519 signature.
+    if flags & ~0b10:
+        errors.append(
+            f"unsupported header flags {flags:#x} (signature section is "
+            "reserved in format v2.0 and is not verified)")
         return result
     if not 1 <= section_count <= MAX_SECTIONS:
         errors.append("bad section count")
@@ -355,6 +382,14 @@ def parse_package(data: bytes):
     for i in range(section_count):
         at = table_offset + i * SECTION_ENTRY_SIZE
         type_, _, offset, length = struct.unpack_from("<IIQQ", data, at)
+        if type_ not in (SECTION["manifest"], SECTION["declarations"],
+                         SECTION["index"], SECTION["assets"]):
+            # Includes type 5 (signature, reserved/unverified in v2.0)
+            # and any unknown/future section: fail closed.
+            errors.append(
+                f"unsupported section type {type_} (signature section is "
+                "reserved in format v2.0 and is not verified)")
+            continue
         if type_ in sections:
             errors.append(f"duplicate section type {type_}")
             continue

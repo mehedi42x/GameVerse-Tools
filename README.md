@@ -2,8 +2,17 @@
 
 Standalone developer/platform tools for GameVerse, extracted 2026-12-17
 from `Gameverse`, `GameVerse-SDK`, and `GameVerse-Engine` (provenance:
-`PROVENANCE.md`). Python 3 stdlib only — no installs. Local repo
-contents only — not published/uploaded yet.
+`PROVENANCE.md`). Python 3 stdlib only — no installs. Cutover is done:
+this split repo is the tools source (see banner above).
+
+
+> **Source of truth (cutover done):** the split `GameVerse-*` repos are
+> the source for their areas; deploy sources were repointed to them
+> (verified 2026-12-17). The main `Gameverse` repo holds only
+> docs/games/packages/scripts (pre-split tree at tag `monorepo-final`)
+> and is not the live runtime or shipping source. Local edits in this
+> checkout are not uploaded or deployed until the owner approves a
+> publish; production deployment always needs that explicit approval.
 
 ## Modules (each versioned separately, SemVer + `<module>/v<version>`)
 
@@ -16,11 +25,11 @@ contents only — not published/uploaded yet.
 | build-shaders | `tools/build_shaders.py` + `shaders/` | Assemble MVP GLSL to SPIR-V `shaders.hpp` (`--out`) |
 | check-signing-config | `tools/check_signing_config.py` | Signing provisioning check, never prints secret values |
 | check-brand-tokens | `tools/check_brand_tokens.py` | Docs branding JSON tokens == CSS variables |
-| convert-gvpkg | `tools/convert_gvpkg.py` | Wrapper delegating to the monorepo converter (`GAMEVERSE_REPO`) — not standalone, by design |
+| convert-gvpkg | `tools/convert_gvpkg.py` | Standalone scene-package → `.gvpkg` v2 converter (`--game`/`--all`/`--verify`/`--inspect`), built on the local `gvpack` builder |
 
 Game-specific check/generate scripts (FarmVerse/Parkour/Egg-Heist,
-character builders) stay in the monorepo: they encode game content,
-which tools must not know. Profiler/debugger are future modules
+character builders) stay with the game packages / Infrastructure:
+they encode game content, which tools must not know. Profiler/debugger are future modules
 (roadmap §3/§4), not claimed here.
 
 ## Quick start
@@ -39,4 +48,5 @@ python3 tools/check_signing_config.py     # exit 2 = not provisioned yet
 python3 -m unittest discover -s tests -v
 ```
 
-No license file yet: distribution terms are the owner's decision.
+Proprietary: see `LICENSE` (all rights reserved; changing the terms
+is the owner's decision).

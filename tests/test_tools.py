@@ -37,7 +37,30 @@ class ToolsTest(unittest.TestCase):
         if not DOCS.exists(): self.skipTest("GameVerse-Docs sibling not present")
         r = run(str(ROOT/"tools/check_brand_tokens.py"), str(DOCS))
         self.assertEqual(r.returncode, 0, r.stdout)
-    def test_convert_wrapper_requires_repo(self):
-        r = run(str(ROOT/"tools/convert_gvpkg.py"), env={"GAMEVERSE_REPO": ""})
-        self.assertEqual(r.returncode, 2)
+    def test_convert_gvpkg_standalone(self):
+        # No GAMEVERSE_REPO/monorepo: convert a scene package with only
+        # this repo's gvpack, then verify + inspect the result. Runtime
+        # capabilities (entities/physics/hud) are not SDK capabilities.
+        import json
+        with tempfile.TemporaryDirectory() as tmp:
+            game = pathlib.Path(tmp)/"demo"; game.mkdir()
+            (game/"manifest.json").write_text(json.dumps({
+                "id": "demo", "title": "Demo", "version": "1.0.0",
+                "maxPlayers": 4, "entryScene": "scene.json"}))
+            (game/"scene.json").write_text(json.dumps({
+                "format": "3d", "version": 1, "name": "Demo",
+                "runtime": {"capabilities": ["entities", "physics", "hud"]}}))
+            out = pathlib.Path(tmp)/"demo.gvpkg"
+            env = {"GAMEVERSE_REPO": ""}
+            r = run(str(ROOT/"tools/convert_gvpkg.py"), "--game", str(game),
+                    "--out", str(out), env=env)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertTrue(out.is_file())
+            r = run(str(ROOT/"tools/convert_gvpkg.py"), "--verify", str(out),
+                    env=env)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertIn("ok=True", r.stdout)
+            r = run(str(ROOT/"tools/convert_gvpkg.py"), "--all",
+                    env=env)
+            self.assertEqual(r.returncode, 2)  # no hardcoded game names
 if __name__ == "__main__": unittest.main()

@@ -3,7 +3,14 @@
 
 Usage: check_modules.py [repo-root]   (default: this repo)
 Checks modules.json: SemVer per module, deps exist, no cycles,
-every module path exists. Exit 1 on any error. Stdlib only.
+every module path exists, and the umbrella version matches
+package.json when both are present. Exit 1 on any error. Stdlib only.
+
+Canonical copy: GameVerse-Tools/tools/check_modules.py. The generic
+copies in GameVerse-Android/-Backend/-Docs/-Infrastructure/-Web are
+kept byte-identical; edit here and re-sync. GameVerse-SDK and
+GameVerse-Engine intentionally carry repo-specific supersets (CMake /
+header version checks) instead.
 """
 import json, pathlib, re, sys
 root = pathlib.Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else pathlib.Path(__file__).resolve().parent.parent
@@ -19,6 +26,11 @@ for m in manifest["modules"]:
         if d not in mods: errors.append(f"{m['name']}: unknown dependency {d}")
     if not (root / m["path"]).exists():
         errors.append(f"{m['name']}: path {m['path']} does not exist")
+pkg = root / "package.json"
+if pkg.exists() and manifest.get("version"):
+    v = json.loads(pkg.read_text()).get("version")
+    if v != manifest["version"]:
+        errors.append(f"package.json version {v} != modules.json {manifest['version']}")
 visiting, done = set(), set()
 def visit(name):
     if name in done: return
